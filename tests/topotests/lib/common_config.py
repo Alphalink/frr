@@ -1589,6 +1589,24 @@ def create_interface_in_kernel(
         rnode.run(cmd)
 
 
+def delete_netns_in_kernel(tgen, dut, name):
+    """
+    Delete a network namespace of the router, like ``ip netns del``.
+
+    Linux only.
+
+    Parameters
+    ----------
+    * `tgen` : Topogen object
+    * `dut` : Device owning the network namespace
+    * `name` : network namespace name
+    """
+
+    cmd = "ip netns del {}".format(name)
+    logger.debug("[DUT: %s]: Running command: %s", dut, cmd)
+    tgen.gears[dut].run(cmd)
+
+
 def shutdown_bringup_interface_in_kernel(tgen, dut, intf_name, ifaceaction=False):
     """
     Cretae interfaces in kernel for ipv4/ipv6
