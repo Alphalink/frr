@@ -1,8 +1,8 @@
 # FRR 10.7.1 Alphalink
 
-Branche `10.7.1-alphalink_rib-tiebreak-type` : la branche `10.7.1-alphalink`
-(candidat rc9) plus le départage par type de route à distance et métrique
-égales (ticket 71266), en cours de validation. Le paquet Debian est publié
+Branche `10.7.1-alphalink` : FRR 10.7.1 plus nos correctifs, dont le
+départage par type de route à distance et métrique égales (ticket 71266),
+en cours de validation (paquet de test rc15). Le paquet Debian est publié
 dans `bookworm-lisos`. Le README d'origine de FRR suit plus bas.
 
 ## Ce que la branche ajoute à FRR 10.7.1
@@ -10,14 +10,14 @@ dans `bookworm-lisos`. Le README d'origine de FRR suit plus bas.
 - **Correctifs officiels** (16 commits) : des correctifs repris de FRR
   upstream après la 10.7.1, dont le plantage de bgpd sur
   `show bgp l2vpn evpn route vni all json`.
-- **Groupes de nexthops du noyau avec le backend netns** (`f1644de9d0` et
+- **Groupes de nexthops du noyau avec le backend netns** (`6018bffbbb` et
   son test) : zebra installe les groupes de nexthops dans le netns de la VRF.
-- **Sessions PPP et routes du noyau** (`1851902f97` à `e0a86f82e4`) : zebra
+- **Sessions PPP et routes du noyau** (`b9ee3016be` à `002a4f26ba`) : zebra
   ne demande plus la vitesse d'une interface PPP, et ne garde ni ne supprime
   à tort les routes du noyau lors des rafales de connexions et déconnexions.
-- **EVPN et netns** (`1ed4518461` à `6db22047a2`) : plus de plantage ni
+- **EVPN et netns** (`0104cb7fb0` à `8cfda8a9e4`) : plus de plantage ni
   d'état périmé quand une vxlan, une VRF ou un netns disparaît.
-- **Départage à égalité** (`bf27b6352f`, FRR 10.8, puis `25d3cb016a` et son
+- **Départage à égalité** (`f12ceabbed`, FRR 10.8, puis `ac66ef60ea` et son
   test) : à distance et métrique égales, le type de route dont la distance
   par défaut est la plus basse gagne (statique 1 avant BGP 20 ou 200), au
   lieu de la route la plus ancienne ou la plus récente. Une statique
@@ -26,7 +26,8 @@ dans `bookworm-lisos`. Le README d'origine de FRR suit plus bas.
   dans la même intervention que la mise à jour du paquet.
 
 Les commits Alphalink de ces groupes sont proposés à FRR upstream, une PR
-par correctif sur master.
+par correctif sur master. Ceux qu'upstream a fusionnés (PPP, départage) sont
+repris ici tels quels, avec `cherry picked from commit`.
 
 ## Build rapide
 
@@ -34,7 +35,7 @@ Sur un Debian 12 avec la source apt FRR 10.7
 (`deb-src [signed-by=/usr/share/keyrings/frrouting.gpg] https://deb.frrouting.org/frr bookworm frr-10.7`)
 et les dépendances de build installées (`sudo mk-build-deps -r -i debian/control`) :
 
-    git switch 10.7.1-alphalink_rib-tiebreak-type
+    git switch 10.7.1-alphalink
     git fetch https://github.com/FRRouting/frr tag frr-10.7.1
     export DEBFULLNAME="Prénom Nom" DEBEMAIL="prenom.nom@alphalink.fr"
     alphalink/build-deb.sh --rev 7 --rc 10    # 10.7.1-0~deb12u1+alphalink7~rc10
@@ -54,7 +55,7 @@ côte : le clone ne va pas dans l'arbre de la source.
     (cd frr-10.7.1 && sudo mk-build-deps -r -i debian/control)
 
     # 2. un patch par commit depuis le tag, sans l'outillage
-    git clone git@github.com:Alphalink/frr.git --branch 10.7.1-alphalink_rib-tiebreak-type
+    git clone git@github.com:Alphalink/frr.git --branch 10.7.1-alphalink
     cd frr
     git log --oneline -1
     git format-patch --zero-commit -k --no-signature --no-base \
@@ -71,7 +72,7 @@ côte : le clone ne va pas dans l'arbre de la source.
     cd ../frr-10.7.1
     (cd debian/patches && ls *.patch > series && wc -l series)
     dch -v 10.7.1-0~deb12u1+alphalink7~rc10 -D bookworm-lisos --force-distribution \
-        -u medium "Alphalink: frr-10.7.1 + patches de la branche 10.7.1-alphalink_rib-tiebreak-type"
+        -u medium "Alphalink: frr-10.7.1 + patches de la branche 10.7.1-alphalink"
     dpkg-buildpackage -us -uc -b -j4 2>&1 | tee ../build.log
 
     # 5. contrôles : autant de patches appliqués que générés, tests passés
