@@ -2,14 +2,16 @@
 
 Branche `10.7.1-alphalink` : FRR 10.7.1 plus nos correctifs, dont le
 départage par type de route à distance et métrique égales (ticket 71266),
-en cours de validation (paquet de test rc15). Le paquet Debian est publié
+en cours de validation (paquet de test rc16). Le paquet Debian est publié
 dans `bookworm-lisos`. Le README d'origine de FRR suit plus bas.
 
 ## Ce que la branche ajoute à FRR 10.7.1
 
-- **Correctifs officiels** (16 commits) : des correctifs repris de FRR
+- **Correctifs officiels** (17 commits) : des correctifs repris de FRR
   upstream après la 10.7.1, dont le plantage de bgpd sur
-  `show bgp l2vpn evpn route vni all json`.
+  `show bgp l2vpn evpn route vni all json` et `use-underlays-nexthop-weight`
+  (`de5b689ee4`, test `4ab5f9b1bc`), qui s'affichait sans avoir été saisi et
+  dont la forme `no` effaçait `bgp deterministic-med`.
 - **Groupes de nexthops du noyau avec le backend netns** (`6018bffbbb` et
   son test) : zebra installe les groupes de nexthops dans le netns de la VRF.
 - **Sessions PPP et routes du noyau** (`b9ee3016be` à `002a4f26ba`) : zebra
